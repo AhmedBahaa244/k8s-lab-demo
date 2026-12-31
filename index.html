@@ -1,412 +1,121 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Northwind Pay · Sign in</title>
-<meta name="description" content="Demo sign-in page for a Kubernetes lab. A fictional payment brand. Nothing is sent or stored.">
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0B1220">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<style>
-  *,*::before,*::after{box-sizing:border-box}
-  :root{
-    --ink:#0B1220;
-    --indigo:#6366F1;
-    --indigo-deep:#4F46E5;
-    --cyan:#22D3EE;
-    --text:#0F172A;
-    --muted:#5B6678;
-    --faint:#8A94A6;
-    --line:#E3E8EF;
-    --bg:#F6F8FB;
-    --ok:#0EA371;
-  }
-  html,body{margin:0;padding:0}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    color:var(--text);
-    background:var(--bg);
-    -webkit-font-smoothing:antialiased;
-    -moz-osx-font-smoothing:grayscale;
-  }
-  .page{display:grid;grid-template-columns:1fr;min-height:100vh;min-height:100dvh}
-  @media (min-width:920px){.page{grid-template-columns:minmax(380px,44%) 1fr}}
-
-  /* ---------- brand panel ---------- */
-  .brand-panel{
-    position:relative;
-    overflow:hidden;
-    color:#fff;
-    padding:22px 20px;
-    display:flex;
-    flex-direction:column;
-    gap:18px;
-    background:
-      radial-gradient(900px 520px at 8% -12%, #33307E 0%, rgba(51,48,126,0) 62%),
-      radial-gradient(700px 460px at 96% 108%, #0E7490 0%, rgba(14,116,144,0) 58%),
-      linear-gradient(160deg,#0B1220 0%,#151D36 58%,#0B1220 100%);
-  }
-  .brand-panel::after{
-    content:"";
-    position:absolute;
-    right:-120px;
-    top:-120px;
-    width:320px;
-    height:320px;
-    border-radius:50%;
-    border:1px solid rgba(255,255,255,.08);
-    pointer-events:none;
-  }
-  @media (min-width:920px){
-    .brand-panel{padding:44px 44px 34px;justify-content:space-between}
-  }
-  .brand-top{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
-  .mark{width:40px;height:40px;flex:0 0 auto;border-radius:12px;box-shadow:0 8px 20px rgba(34,211,238,.22)}
-  .brand-name{font-size:18px;font-weight:700;letter-spacing:.01em}
-  .brand-name span{color:#A5B4FC;font-weight:600}
-  .brand-copy{position:relative;z-index:1}
-  .brand-copy h2{
-    margin:0 0 8px;
-    font-size:clamp(21px,4.4vw,31px);
-    line-height:1.15;
-    letter-spacing:-.02em;
-    font-weight:700;
-  }
-  .brand-copy p{margin:0;color:#C7D2E5;font-size:15px;line-height:1.5;max-width:34ch}
-  .features{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:11px;font-size:14px;color:#D7DEEA}
-  .features li{display:flex;align-items:center;gap:10px}
-  .features .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.16);flex:0 0 auto}
-  .brand-foot{margin:0;font-size:12px;letter-spacing:.02em;color:#9AA6BC;position:relative;z-index:1}
-  @media (max-width:919px){
-    .features,.brand-copy p,.brand-foot{display:none}
-    .brand-copy h2{font-size:19px;margin:0}
-  }
-
-  /* ---------- form panel ---------- */
-  .form-panel{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:16px;
-    padding:24px 16px 32px;
-  }
-  @media (min-width:480px){.form-panel{padding:32px 24px 40px}}
-  @media (min-width:920px){.form-panel{padding:56px 40px}}
-
-  .card{
-    position:relative;
-    width:100%;
-    max-width:420px;
-    background:#fff;
-    border:1px solid var(--line);
-    border-radius:20px;
-    padding:26px 20px 24px;
-    box-shadow:0 18px 50px rgba(15,23,42,.07),0 2px 6px rgba(15,23,42,.04);
-  }
-  @media (min-width:480px){.card{padding:34px 32px 30px}}
-
-  .pill{
-    position:absolute;
-    top:14px;
-    right:14px;
-    font-size:10.5px;
-    font-weight:700;
-    letter-spacing:.1em;
-    text-transform:uppercase;
-    color:#4F46E5;
-    background:#EEF0FF;
-    border:1px solid #DDE1FF;
-    border-radius:999px;
-    padding:4px 9px;
-  }
-  h1{font-size:23px;line-height:1.2;margin:6px 0 6px;letter-spacing:-.02em;font-weight:700}
-  .lede{margin:0 0 22px;color:var(--muted);font-size:14.5px;line-height:1.5}
-
-  .field{margin-bottom:16px}
-  label{display:block;font-size:13px;font-weight:600;margin:0 0 7px;color:#26324A}
-  input[type=email],input[type=password],input[type=text]{
-    width:100%;
-    height:50px;
-    padding:0 14px;
-    font-family:inherit;
-    font-size:16px;
-    color:var(--text);
-    background:#fff;
-    border:1px solid var(--line);
-    border-radius:12px;
-    transition:border-color .15s ease, box-shadow .15s ease;
-    -webkit-appearance:none;
-    appearance:none;
-  }
-  input::placeholder{color:#98A2B3}
-  input:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 4px rgba(99,102,241,.14)}
-  input[aria-invalid="true"]{border-color:#E5484D;box-shadow:0 0 0 4px rgba(229,72,77,.12)}
-
-  .pw{position:relative}
-  .pw input{padding-right:68px}
-  .pw-toggle{
-    position:absolute;
-    top:50%;
-    right:5px;
-    transform:translateY(-50%);
-    border:0;
-    background:transparent;
-    color:#4F46E5;
-    font-family:inherit;
-    font-size:13px;
-    font-weight:600;
-    padding:10px 11px;
-    min-height:40px;
-    border-radius:9px;
-    cursor:pointer;
-  }
-  .pw-toggle:hover{background:#F2F4FF}
-  .pw-toggle:focus-visible{outline:2px solid rgba(99,102,241,.5);outline-offset:1px}
-
-  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 20px;font-size:13.5px}
-  .check{display:flex;align-items:center;gap:8px;color:#3C4859;font-weight:500;margin:0}
-  .check input{width:16px;height:16px;accent-color:var(--indigo);margin:0}
-  .link{color:#4F46E5;text-decoration:none;font-weight:600}
-  .link:hover{text-decoration:underline}
-
-  .btn{
-    width:100%;
-    height:50px;
-    border:0;
-    border-radius:12px;
-    font-family:inherit;
-    font-size:15.5px;
-    font-weight:650;
-    color:#fff;
-    cursor:pointer;
-    background:linear-gradient(180deg,#6366F1 0%,#4F46E5 100%);
-    box-shadow:0 8px 20px rgba(79,70,229,.26);
-    transition:filter .15s ease, transform .06s ease;
-  }
-  .btn:hover{filter:brightness(1.05)}
-  .btn:active{transform:translateY(1px)}
-  .btn:focus-visible{outline:3px solid rgba(99,102,241,.45);outline-offset:2px}
-  .btn.ghost{
-    background:#fff;
-    color:#3B4B66;
-    border:1px solid var(--line);
-    box-shadow:none;
-    margin-top:20px;
-  }
-  .btn.ghost:hover{background:#F8FAFC;filter:none}
-
-  .err{
-    display:flex;
-    gap:8px;
-    align-items:flex-start;
-    margin:14px 0 0;
-    color:#B42318;
-    background:#FEF3F2;
-    border:1px solid #FEE4E2;
-    border-radius:10px;
-    padding:10px 12px;
-    font-size:13.5px;
-    line-height:1.45;
-  }
-  .err[hidden]{display:none}
-
-  .done{text-align:center;padding:6px 0 2px;animation:pop .22s ease-out both}
-  .done[hidden]{display:none}
-  .tick{
-    width:56px;
-    height:56px;
-    margin:4px auto 16px;
-    border-radius:50%;
-    background:#E9F9F1;
-    border:1px solid #C7EEDD;
-    display:grid;
-    place-items:center;
-  }
-  .done h2{font-size:21px;margin:0 0 8px;letter-spacing:-.01em;font-weight:700}
-  .done p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
-  .who{font-weight:600;color:#26324A;word-break:break-word}
-  .note{margin:14px 0 0;font-size:12.5px;color:var(--faint);line-height:1.55}
-  .fine{max-width:420px;margin:0;font-size:12px;color:var(--faint);text-align:center;line-height:1.55}
-  @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){
-    *{animation:none!important;transition:none!important}
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>نموذج البيانات</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f7fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .box {
+      background: #fff;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 320px;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0 0 18px;
+      text-align: center;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    input,
+    textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    textarea {
+      height: 80px;
+      resize: vertical;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #2b5b8c;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #244c75;
+    }
+    #result {
+      margin: 14px 0 0;
+      font-size: 13px;
+      text-align: center;
+      color: #1a6b3c;
+      min-height: 18px;
+    }
+    .note {
+      margin: 18px 0 0;
+      font-size: 11px;
+      color: #777;
+      text-align: center;
+      line-height: 1.6;
+    }
+  </style>
 </head>
 <body>
-<div class="page">
+  <div class="box">
+    <h1>نموذج البيانات</h1>
 
-  <aside class="brand-panel">
-    <div class="brand-top">
-      <svg class="mark" viewBox="0 0 40 40" role="img" aria-label="Northwind Pay">
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#818CF8"/>
-            <stop offset="1" stop-color="#22D3EE"/>
-          </linearGradient>
-        </defs>
-        <rect x="0" y="0" width="40" height="40" rx="12" fill="url(#g)"/>
-        <path d="M13 27.5V12.5L27 27.5V12.5" fill="none" stroke="#0B1220" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span class="brand-name">Northwind <span>Pay</span></span>
-    </div>
+    <form id="form">
+      <label for="name">الاسم</label>
+      <input id="name" type="text" placeholder="اكتب الاسم">
 
-    <div class="brand-copy">
-      <h2>Payments that just clear.</h2>
-      <p>One account for cards, transfers and payouts.</p>
-      <ul class="features">
-        <li><span class="dot"></span>Same day settlement to your bank</li>
-        <li><span class="dot"></span>Cards in 40+ currencies</li>
-        <li><span class="dot"></span>Disputes handled for you</li>
-      </ul>
-    </div>
+      <label for="message">رسالة قصيرة</label>
+      <textarea id="message" placeholder="اكتب رسالة قصيرة"></textarea>
 
-    <p class="brand-foot">Demo environment &middot; sample data only</p>
-  </aside>
+      <button type="submit">إرسال</button>
+    </form>
 
-  <main class="form-panel">
-    <section class="card">
-      <span class="pill">Demo</span>
+    <p id="result"></p>
 
-      <div id="form-wrap">
-        <h1>Sign in</h1>
-        <p class="lede">Welcome back. Enter your details to continue.</p>
+    <p class="note">صفحة تجريبية للواجب. مش بتخزن ومش بتبعت أي بيانات.</p>
+  </div>
 
-        <form id="form" novalidate>
-          <div class="field">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" inputmode="email" autocomplete="username"
-                   placeholder="you@example.com" autocapitalize="none" spellcheck="false" required>
-          </div>
+  <script>
+    var form = document.getElementById("form");
+    var result = document.getElementById("result");
 
-          <div class="field">
-            <label for="password">Password</label>
-            <div class="pw">
-              <input id="password" name="password" type="password" autocomplete="current-password"
-                     placeholder="Your password" required>
-              <button class="pw-toggle" type="button" id="toggle" aria-label="Show password" aria-pressed="false">Show</button>
-            </div>
-          </div>
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = document.getElementById("name").value;
+      var message = document.getElementById("message").value;
 
-          <div class="row">
-            <label class="check" for="remember">
-              <input id="remember" name="remember" type="checkbox">
-              Remember me
-            </label>
-            <a class="link" href="#" id="forgot">Forgot password?</a>
-          </div>
+      if (name === "" || message === "") {
+        result.textContent = "لازم تكتب الاسم والرسالة.";
+        return;
+      }
 
-          <button class="btn" type="submit">Sign in</button>
-
-          <p class="err" id="err" role="alert" hidden></p>
-        </form>
-      </div>
-
-      <div class="done" id="done" hidden>
-        <div class="tick" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#0EA371"
-               stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4.5 12.6l4.8 4.8L19.5 7"/>
-          </svg>
-        </div>
-        <h2 id="done-title" tabindex="-1">You are signed in</h2>
-        <p>Signed in as <span class="who" id="who"></span></p>
-        <p class="note">This is a demo page. Nothing was sent, stored or checked anywhere.</p>
-        <button class="btn ghost" type="button" id="again">Back to sign in</button>
-      </div>
-    </section>
-
-    <p class="fine">
-      Northwind Pay is a fictional brand made for a Kubernetes lab demo.
-      This page sends and stores nothing: everything happens in your browser.
-    </p>
-  </main>
-
-</div>
-
-<script>
-(function () {
-  "use strict";
-
-  // Demo only. There is no backend, no fetch/XHR, no storage and no analytics
-  // on this page: the values stay in memory until you reload.
-
-  var form = document.getElementById("form");
-  var wrap = document.getElementById("form-wrap");
-  var email = document.getElementById("email");
-  var pass = document.getElementById("password");
-  var err = document.getElementById("err");
-  var done = document.getElementById("done");
-  var who = document.getElementById("who");
-  var toggle = document.getElementById("toggle");
-  var again = document.getElementById("again");
-
-  function showError(message, field) {
-    err.textContent = message;
-    err.hidden = false;
-    if (field) {
-      field.setAttribute("aria-invalid", "true");
-      field.focus();
-    }
-  }
-
-  function clearError() {
-    err.hidden = true;
-    err.textContent = "";
-    email.removeAttribute("aria-invalid");
-    pass.removeAttribute("aria-invalid");
-  }
-
-  toggle.addEventListener("click", function () {
-    var hidden = pass.type === "password";
-    pass.type = hidden ? "text" : "password";
-    toggle.textContent = hidden ? "Hide" : "Show";
-    toggle.setAttribute("aria-label", hidden ? "Hide password" : "Show password");
-    toggle.setAttribute("aria-pressed", hidden ? "true" : "false");
-    pass.focus();
-  });
-
-  form.addEventListener("submit", function (event) {
-    event.preventDefault();
-    clearError();
-
-    var value = email.value.trim();
-    if (!value) {
-      showError("Enter your email address.", email);
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
-      showError("That email address does not look right.", email);
-      return;
-    }
-    if (!pass.value) {
-      showError("Enter your password.", pass);
-      return;
-    }
-
-    who.textContent = value;
-    pass.value = "";
-    wrap.hidden = true;
-    done.hidden = false;
-    document.getElementById("done-title").focus();
-  });
-
-  again.addEventListener("click", function () {
-    done.hidden = true;
-    wrap.hidden = false;
-    form.reset();
-    clearError();
-    email.focus();
-  });
-
-  document.getElementById("forgot").addEventListener("click", function (event) {
-    event.preventDefault();
-    showError("Password reset is not part of this demo.");
-  });
-})();
-</script>
+      result.textContent = "تم التسجيل: " + name + " - " + message;
+    });
+  </script>
 </body>
 </html>
